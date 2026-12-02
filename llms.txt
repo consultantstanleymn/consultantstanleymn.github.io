@@ -8,6 +8,10 @@
 - [A voice tutor for iPhone, built on a Linux laptop](https://stanley-n.com/aurelia-ios/): SwiftUI app built and signed on Fedora with xtool, and how to debug an app you cannot see.
 - [openGym on iOS, built on Linux](https://stanley-n.com/opengym-ios/): Earlier xtool build case study.
 
+## Code
+
+- [nomac-ios-sim](https://github.com/consultantstanleymn/nomac-ios-sim): Scripts, templates and patch list for iOS simulation on Linux. MIT.
+
 ## Optional
 
 - [Home](https://stanley-n.com/): Projects and contact.

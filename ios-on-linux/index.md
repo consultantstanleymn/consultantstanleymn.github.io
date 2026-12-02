@@ -1,6 +1,6 @@
 # An iOS simulator on Linux, with no Mac anywhere
 
-Author: Stanley Sujith Nelavala. Published 2026-12-02. Canonical: https://stanley-n.com/ios-on-linux/
+Author: Stanley Sujith Nelavala. Published 2026-12-02. Canonical: https://stanley-n.com/ios-on-linux/ Code: https://github.com/consultantstanleymn/nomac-ios-sim
 Summary: Run an Expo SDK 57 / React Native 0.86 app in an iOS 27.2 simulator on Fedora Linux with x86Sim 0.8.1, xtool, CocoaPods and rcodesign. No Mac, no Xcode app, no Apple ID for the runtime download. Includes a failure lookup table and an ordered runbook.
 
 ## Facts at a glance
