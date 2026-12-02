@@ -6,3 +6,5 @@ Sitemap: https://stanley-n.com/aws-sa-pro-curriculum/sitemap.xml
 Sitemap: https://stanley-n.com/lsat-170-curriculum/sitemap.xml
 Sitemap: https://stanley-n.com/opengym-ios/sitemap.xml
 Sitemap: https://stanley-n.com/aurelia-ios/sitemap.xml
+
+# Agent-readable index: https://stanley-n.com/llms.txt

@@ -6,6 +6,8 @@
 <title>Running an iOS simulator on Linux, with no Mac | Stanley N.</title>
 <meta name="description" content="How I ran an iOS simulator on a Fedora laptop with x86Sim, built a React Native app for it, logged in with TOTP against a local stack, and tested an assistant feature end to end. No Mac, no Xcode.">
 <link rel="canonical" href="https://stanley-n.com/ios-on-linux/">
+<link rel="alternate" type="text/markdown" href="https://stanley-n.com/ios-on-linux/index.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="https://stanley-n.com/llms.txt">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Stanley N.">
 <meta property="og:title" content="Running an iOS simulator on Linux, with no Mac">
@@ -13,7 +15,17 @@
 <meta property="og:url" content="https://stanley-n.com/ios-on-linux/">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"Running an iOS simulator on Linux, with no Mac","url":"https://stanley-n.com/ios-on-linux/","datePublished":"2026-12-02","dateModified":"2026-12-02","author":{"@type":"Person","name":"Stanley Sujith Nelavala","url":"https://stanley-n.com/"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Running an iOS simulator on Linux, with no Mac","url":"https://stanley-n.com/ios-on-linux/","datePublished":"2026-12-02","dateModified":"2026-12-02","encodingFormat":"text/html","alternateName":"iOS simulator on Linux runbook","author":{"@type":"Person","name":"Stanley Sujith Nelavala","url":"https://stanley-n.com/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"HowTo","name":"Run a React Native (Expo) app in an iOS simulator on Linux with x86Sim","description":"Build and run an Expo SDK 57 app in an iOS 27.2 simulator on Fedora Linux with no Mac, using x86Sim 0.8.1, the xtool Darwin Swift SDK and CocoaPods.","totalTime":"PT6H","tool":[{"@type":"HowToTool","name":"x86Sim 0.8.1"},{"@type":"HowToTool","name":"xtool 1.22.2"},{"@type":"HowToTool","name":"CocoaPods 1.16.2"},{"@type":"HowToTool","name":"rcodesign"},{"@type":"HowToTool","name":"Metro"}],"step":[
+{"@type":"HowToStep","name":"Create a sandbox user","text":"Create a locked-password user, for example iossim, so the unaudited binary cannot read your home directory."},
+{"@type":"HowToStep","name":"Install x86Sim and check the machine","text":"Extract the AppImage as the sandbox user. Set X86SIM_DARLING_MODE=userns. Run x86sim check."},
+{"@type":"HowToStep","name":"Install the iOS runtime and toolchain","text":"Run x86sim dev setup. It downloads the iOS 27.2 runtime (8.3 GB) and sets up Swift, xtool and CocoaPods. The iOS SDK comes from an Xcode xip that you download yourself."},
+{"@type":"HowToStep","name":"Boot a device","text":"Start a device, for example an iPhone 15 Pro named work."},
+{"@type":"HowToStep","name":"Build with EXPO_USE_PRECOMPILED_MODULES=0","text":"Run x86sim dev pod ios install, then x86sim dev build. Apply the patches listed in the post."},
+{"@type":"HowToStep","name":"Sign with entitlements and install","text":"Use rcodesign with an entitlements plist that holds application-identifier and keychain-access-groups, then x86sim install."},
+{"@type":"HowToStep","name":"Start Metro and drive the UI","text":"Run x86sim dev metro. Use x86sim snapshot, tap, type, key and screenshot to drive the app."}]}
 </script>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <style>
@@ -175,6 +187,24 @@
     <p class="dek">I wanted to see a React Native app run in an iOS simulator on my 2015 MacBook, which runs Fedora. It works. I logged in with a real TOTP code, loaded live data from a local backend, and watched an in-app assistant create a work order. This is how, and where it still breaks.</p>
   </div>
 
+
+  <section id="facts">
+    <h2>Facts at a glance</h2>
+    <p>For readers and for agents. Every value below was measured or read on the machine.</p>
+    <table>
+      <tr><th>Item</th><th>Value</th></tr>
+      <tr><td>Machine</td><td>MacBook Pro mid 2015, Haswell 2.2 GHz, 15 GiB RAM, Intel Iris Pro 5200, Fedora 44</td></tr>
+      <tr><td>Simulator</td><td>x86Sim 0.8.1 (Darling in userns mode, no root), iOS 27.2 build 24B8117</td></tr>
+      <tr><td>Device</td><td>iPhone 15 Pro, about 4 GB RAM in use, CPU drawing</td></tr>
+      <tr><td>App</td><td>Expo SDK 57, React Native 0.86, Reanimated 4.5</td></tr>
+      <tr><td>Toolchain</td><td>Swift 6.4.2, xtool 1.22.2, CocoaPods 1.16.2, rcodesign</td></tr>
+      <tr><td>Downloads</td><td>x86Sim AppImage 264 MB, iOS runtime 8.3 GB (27 GB unpacked)</td></tr>
+      <tr><td>Speed</td><td>Tap plus screenshot about 7 s. Metro bundled 6,295 modules in 5.6 s.</td></tr>
+      <tr><td>Apple ID needed</td><td class="yes">no, for the runtime download</td></tr>
+      <tr><td>Mac needed</td><td class="no">no</td></tr>
+    </table>
+  </section>
+
   <section>
     <h2>The short answer</h2>
     <p>Apple only ships the iOS Simulator inside Xcode, and Xcode only runs on macOS. The usual Linux advice is to rent a Mac in the cloud. That was not an option here: I wanted everything local.</p>
@@ -185,6 +215,21 @@
       <li><b>CocoaPods plus a few shims.</b> The shims fix the places where Linux tools differ from the Mac tools that the React Native build expects.</li>
     </ul>
     <p>I ran the simulator as a separate sandbox user, because it is a large binary that I had not audited.</p>
+  </section>
+
+
+  <section id="alternatives">
+    <h2>Paths I looked at first</h2>
+    <table>
+      <tr><th>Path</th><th>Verdict</th></tr>
+      <tr><td>x86Sim</td><td>Worked. Young project, GPL, built with agents, no build attestation, so I ran it as a sandbox user.</td></tr>
+      <tr><td>macOS VM in QEMU</td><td>Expo SDK 57 needs Xcode 26.4 or newer. About 90 GB of disk and no GPU path on this Intel chip. Rejected.</td></tr>
+      <tr><td>xtool alone</td><td>Builds Swift packages and installs to a real iPhone. No CocoaPods, no React Native, no Linux simulator.</td></tr>
+      <tr><td>Darling, touchHLE, old QEMU iOS</td><td>Cannot run a current iOS app.</td></tr>
+      <tr><td>Cloud simulators and rented Macs</td><td>Work, but not local.</td></tr>
+      <tr><td>Expo web, Android emulator</td><td>Good stand-ins. They are not iOS.</td></tr>
+    </table>
+    <p>The sandbox user has a locked password and cannot read my home directory. I forced Darling into <code>userns</code> mode with <code>X86SIM_DARLING_MODE=userns</code>, so no root install was needed. The machine check passed, with one warning: the Iris GPU lacks Vulkan features, so the phone draws on the CPU.</p>
   </section>
 
   <section>
@@ -218,6 +263,13 @@ x86sim --phone work type "123456" --into @e12</pre>
       <tr><td>Keychain error</td><td>The secure store needs a keychain entitlement. I signed the app ad hoc with rcodesign and an entitlements file.</td></tr>
       <tr><td>Blank login card</td><td>A delayed Reanimated fade never finished in the simulator. I made it settle at once, in the sandbox copy only.</td></tr>
       <tr><td>Message bar invisible</td><td>The native blur view hid its children. Turning on Reduce Transparency gives the opaque fallback.</td></tr>
+      <tr><td>Linux manifest link fails</td><td>x86Sim passes <code>-Xlinker -install_name</code> to SwiftPM, which also applies it to the host link. Move it to <code>-Xswiftc -Xlinker</code>.</td></tr>
+      <tr><td>Host links go to ld64.lld</td><td>The <code>ld</code> shim sent every call to ld64.lld. Pass GNU-style calls to <code>/usr/bin/ld.bfd</code>.</td></tr>
+      <tr><td>Precompiled pod plists unreadable</td><td>CocoaPods on Linux cannot read the Expo SDK 57 xcframework plists. Set <code>EXPO_USE_PRECOMPILED_MODULES=0</code>.</td></tr>
+      <tr><td>Stub xcframework link error</td><td><code>create-stub-xcframework.sh</code> in expo-modules-jsi called plain clang. Patch it to copy an arm64 dylib.</td></tr>
+      <tr><td>Header not found</td><td>react-native-screens and Skia import headers in a way Linux does not resolve. Use <code>&lt;React/RCTAssert.h&gt;</code> and fix the Skia import.</td></tr>
+      <tr><td>Exec format error on a macro plugin</td><td>The Expo Swift macro tool shipped as a macOS binary. Build <code>ExpoModulesMacros-tool</code> for Linux from source.</td></tr>
+      <tr><td>Link reuses old pods</td><td>After a change to <code>react-native.config.js</code>, run <code>x86sim dev pod ios install</code> before the build.</td></tr>
     </table>
     <p>Every patch lives in a throwaway sandbox copy of the app. The real repository stayed untouched.</p>
   </section>
@@ -252,8 +304,83 @@ x86sim --phone work type "123456" --into @e12</pre>
       <li><b>Slow input.</b> Taps take from 10 to 80 seconds. Some do not register.</li>
       <li><b>Memory.</b> The simulated phone uses about 4 GB of RAM.</li>
       <li><b>Animations.</b> Some animation libraries stall, so I could not judge motion.</li>
+      <li><b>Ahead-of-time translation.</b> The pre-translation step fails for most chunks. The device runs without it.</li>
+      <li><b>Young tool.</b> x86Sim is new, GPL, and has no build attestation. Review it and sandbox it.</li>
     </ul>
     <p>It is a good tool for logic, navigation, login flows and data. It does not replace a device for audio, camera or feel.</p>
+  </section>
+
+
+  <section id="agents" aria-label="Runbook for agents">
+    <h2>Runbook for agents</h2>
+    <p>This section is written for coding agents. A plain Markdown copy is at <a href="/ios-on-linux/index.md">/ios-on-linux/index.md</a>. The site index for agents is <a href="/llms.txt">/llms.txt</a>.</p>
+    <h3>Preconditions</h3>
+    <ul class="plain">
+      <li>Linux with glibc 2.39 or newer, SSE4.1, POPCNT, CX16.</li>
+      <li>At least 8 GB RAM (16 GB advised) and 45 GB free disk.</li>
+      <li>Unprivileged user namespaces enabled.</li>
+      <li>An Xcode xip that you downloaded yourself, for the iOS SDK.</li>
+    </ul>
+    <h3>Environment for every command</h3>
+<pre>X86SIM_DARLING_MODE=userns
+HOME=/home/iossim
+EXPO_USE_PRECOMPILED_MODULES=0        <span class="c"># build time</span>
+EXPO_PUBLIC_APP_ENV=development       <span class="c"># Metro time</span>
+EXPO_PUBLIC_*_API_BASE=http://localhost:PORT/...</pre>
+    <h3>Ordered steps with checks</h3>
+<pre><span class="c"># 1 machine check. Expect: all ok, one GPU warning.</span>
+./AppRun x86sim check
+
+<span class="c"># 2 toolchain and runtime. Expect: iOS 27.2 runtime present.</span>
+./AppRun x86sim dev setup
+
+<span class="c"># 3 boot. Expect: SpringBoard screenshot.</span>
+./AppRun aot --device work sim start
+./AppRun x86sim --phone work screenshot home.png
+
+<span class="c"># 4 build. Expect: Debug-iphonesimulator/App.app</span>
+./AppRun x86sim dev pod ios install
+LINK_SDK_VERSION_OVERRIDE=26.4 ./AppRun x86sim dev build
+
+<span class="c"># 5 sign, then install. Expect: app icon on the home screen.</span>
+rcodesign sign --entitlements-xml-file ent.plist App.app
+./AppRun x86sim --phone work install App.app
+
+<span class="c"># 6 simulator settings that avoid stalls</span>
+./AppRun x86sim --phone work ui reduce_motion on
+./AppRun x86sim --phone work ui reduce_transparency on
+
+<span class="c"># 7 JS. Do not set CI=1. Stop Metro with --stop, never pkill -f.</span>
+./AppRun x86sim dev metro ./app
+
+<span class="c"># 8 drive and verify</span>
+./AppRun x86sim --phone work launch --terminate-running-process com.example.app
+./AppRun x86sim --phone work snapshot
+./AppRun x86sim --phone work tap "button:Log in"
+./AppRun x86sim --phone work type TEXT --into @e12 --clear
+./AppRun x86sim --phone work key return</pre>
+    <h3>Entitlements file</h3>
+<pre>application-identifier       = TEAMID.com.example.app
+keychain-access-groups       = [ TEAMID.com.example.app ]
+aps-environment              = development</pre>
+    <h3>Failure lookup</h3>
+    <table>
+      <tr><th>Message</th><th>Action</th></tr>
+      <tr><td>UIScene life cycle is required</td><td>Rebuild with <code>LINK_SDK_VERSION_OVERRIDE=26.4</code>.</td></tr>
+      <tr><td>A required entitlement is not present</td><td>Sign with the entitlements file, then reinstall.</td></tr>
+      <tr><td>llvm-lipo: not found, exit 127</td><td>Point the lipo shim at the toolset lipo.</td></tr>
+      <tr><td>ld64.lld segfault</td><td>Exclude the ML Kit pods in <code>react-native.config.js</code>, then run pod install.</td></tr>
+      <tr><td>Only part of a screen renders</td><td>Check delayed Reanimated animations and blur views. Turn on reduce motion and reduce transparency.</td></tr>
+      <tr><td>Tap did not register</td><td>Take a snapshot first. Use element refs. Wait 10 to 80 s. Retry once.</td></tr>
+      <tr><td>Stray character in a field</td><td>Use <code>type ... --clear --into</code>. The keyboard overlay can catch taps.</td></tr>
+    </table>
+    <h3>Rules that saved time</h3>
+    <ul class="plain">
+      <li>Keep patches in a throwaway copy of the app. Save a <code>.orig</code> of each file.</li>
+      <li>Run a local backend where you own the auth secrets. Then TOTP and token flows are testable.</li>
+      <li>Drive the UI with accessibility snapshots, not coordinates.</li>
+      <li>Never wait with a long foreground sleep. Poll in a short loop.</li>
+    </ul>
   </section>
 
   <section class="credits">

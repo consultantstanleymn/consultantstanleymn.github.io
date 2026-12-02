@@ -1,0 +1,14 @@
+# Stanley N. (Stanley Sujith Nelavala)
+
+> Software engineer. Personal site with case studies and technical write-ups. Pages below have plain Markdown or text versions for agents.
+
+## Write-ups
+
+- [An iOS simulator on Linux, with no Mac](https://stanley-n.com/ios-on-linux/index.md): Run an Expo SDK 57 app in an iOS 27.2 simulator on Fedora with x86Sim 0.8.1. Facts table, build steps, 15 failure fixes, agent runbook. Canonical HTML: https://stanley-n.com/ios-on-linux/
+- [A voice tutor for iPhone, built on a Linux laptop](https://stanley-n.com/aurelia-ios/): SwiftUI app built and signed on Fedora with xtool, and how to debug an app you cannot see.
+- [openGym on iOS, built on Linux](https://stanley-n.com/opengym-ios/): Earlier xtool build case study.
+
+## Optional
+
+- [Home](https://stanley-n.com/): Projects and contact.
+- [Sitemap](https://stanley-n.com/sitemap.xml)
