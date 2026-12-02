@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Running an iOS simulator on Linux, with no Mac | Stanley N.</title>
+<meta name="description" content="How I ran an iOS simulator on a Fedora laptop with x86Sim, built a React Native app for it, logged in with TOTP against a local stack, and tested an assistant feature end to end. No Mac, no Xcode.">
+<link rel="canonical" href="https://stanley-n.com/ios-on-linux/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Stanley N.">
+<meta property="og:title" content="Running an iOS simulator on Linux, with no Mac">
+<meta property="og:description" content="How I ran an iOS simulator on a Fedora laptop with x86Sim, built a React Native app for it, logged in with TOTP against a local stack, and tested an assistant feature end to end. No Mac, no Xcode.">
+<meta property="og:url" content="https://stanley-n.com/ios-on-linux/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Running an iOS simulator on Linux, with no Mac","url":"https://stanley-n.com/ios-on-linux/","datePublished":"2026-12-02","dateModified":"2026-12-02","author":{"@type":"Person","name":"Stanley Sujith Nelavala","url":"https://stanley-n.com/"}}
+</script>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0a0b;
+    --bg-raised: #131316;
+    --fg: #fafafa;
+    --muted-fg: #a1a1aa;
+    --border: #27272a;
+    --gold: #d4af37;
+    --gold-dim: #8a7328;
+    --dead: #f87171;
+    --live: #4ade80;
+    --focus-ring: #fafafa;
+    --shadow: 0 28px 60px -30px rgba(0,0,0,.9);
+    --space-1: 8px;
+    --space-2: 16px;
+    --space-3: 24px;
+    --space-4: 40px;
+    --space-5: 64px;
+    --space-6: 96px;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --max: 980px;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { animation: none !important; transition: none !important; }
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    background-image:
+      radial-gradient(900px 500px at 78% -8%, rgba(212,175,55,.10), transparent 62%),
+      radial-gradient(700px 420px at 6% 4%, rgba(212,175,55,.05), transparent 60%);
+    background-attachment: fixed;
+    color: var(--fg);
+    font: 17px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  a { color: var(--gold); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:hover { color: #ecc94f; }
+  :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; border-radius: 3px; }
+
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--space-3); }
+
+  header.top {
+    padding: var(--space-4) 0 var(--space-3);
+    display: flex; align-items: center; gap: var(--space-2);
+  }
+  header.top img { width: 46px; height: 46px; display: block; }
+  header.top .who { font-size: 14px; color: var(--muted-fg); }
+  header.top .who strong { color: var(--fg); font-weight: 600; }
+
+  .back { margin-left: auto; font-size: 14px; }
+
+  .lede { padding: var(--space-4) 0 var(--space-5); border-top: 1px solid var(--border); }
+  .kicker {
+    font: 600 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase;
+    color: var(--gold); margin: 0 0 var(--space-2);
+  }
+  h1 {
+    font-size: clamp(30px, 5.4vw, 50px); line-height: 1.1; letter-spacing: -.022em;
+    margin: 0 0 var(--space-2); font-weight: 700;
+  }
+  .dek { font-size: clamp(17px, 2.1vw, 20px); color: var(--muted-fg); margin: 0; max-width: 62ch; }
+
+  section { padding: var(--space-5) 0; border-top: 1px solid var(--border); }
+  h2 {
+    font-size: clamp(21px, 3vw, 28px); line-height: 1.22; letter-spacing: -.015em;
+    margin: 0 0 var(--space-3); font-weight: 650;
+  }
+  h3 { font-size: 17px; margin: var(--space-3) 0 var(--space-1); font-weight: 600; }
+  p { margin: 0 0 var(--space-2); max-width: 66ch; }
+  p:last-child { margin-bottom: 0; }
+
+  .grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+
+  .card {
+    background: var(--bg-raised); border: 1px solid var(--border);
+    border-radius: 14px; padding: var(--space-3);
+  }
+  .card .n {
+    font: 700 clamp(26px, 4vw, 34px)/1.05 var(--mono); color: var(--gold);
+    letter-spacing: -.02em; margin: 0 0 var(--space-1);
+  }
+  .card .l { font-size: 14px; color: var(--muted-fg); margin: 0; }
+
+  pre {
+    background: #08080a; border: 1px solid var(--border); border-left: 3px solid var(--gold-dim);
+    border-radius: 10px; padding: var(--space-2) var(--space-3); overflow-x: auto;
+    font: 13.5px/1.72 var(--mono); color: #d4d4d8; margin: var(--space-2) 0 var(--space-3);
+  }
+  pre .c { color: #6b7280; }
+  pre .k { color: var(--gold); }
+  pre .g { color: var(--live); }
+  pre .r { color: var(--dead); }
+
+  .device { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+
+  figure.note {
+    margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3);
+    border-left: 3px solid var(--gold); background: rgba(212,175,55,.05);
+    border-radius: 0 10px 10px 0; font-size: 15.5px; color: #e4e4e7;
+  }
+  figure.note figcaption { display: block; margin-top: 6px; font-size: 13px; color: var(--muted-fg); }
+
+  ul.plain { list-style: none; padding: 0; margin: 0 0 var(--space-2); }
+  ul.plain li { padding: 7px 0 7px 26px; position: relative; border-bottom: 1px solid rgba(39,39,42,.6); }
+  ul.plain li:last-child { border-bottom: 0; }
+  ul.plain li::before { content: "→"; position: absolute; left: 0; color: var(--gold); }
+  ul.plain li b { font-weight: 600; }
+  ul.plain li code { color: var(--muted-fg); }
+
+  code {
+    font: 14px var(--mono); background: #1b1b1f; border: 1px solid var(--border);
+    border-radius: 5px; padding: 1px 6px; color: #e4e4e7;
+  }
+  pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+
+  table { width: 100%; border-collapse: collapse; margin: var(--space-2) 0; font-size: 15.5px; }
+  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted-fg); font-weight: 600; font-size: 13px; letter-spacing: .05em; text-transform: uppercase; }
+  td:first-child { font-family: var(--mono); font-size: 14px; color: var(--gold); white-space: nowrap; }
+  .yes { color: var(--live); }
+  .no  { color: var(--dead); }
+
+  .credits h2, .licences h2 { margin-bottom: var(--space-2); }
+  .credits p, .licences p { font-size: 15.5px; }
+
+  footer {
+    border-top: 1px solid var(--border); padding: var(--space-4) 0 var(--space-5);
+    font-size: 14px; color: var(--muted-fg); display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: space-between;
+  }
+
+  @media (max-width: 560px) {
+    body { font-size: 16px; }
+    section { padding: var(--space-4) 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="who"><strong>Stanley Sujith Nelavala</strong><br>Software engineer, Linux</div>
+    <a class="back" href="/">&larr; Home</a>
+  </header>
+
+  <div class="lede">
+    <p class="kicker">Blog &middot; 2 December 2026</p>
+    <h1>An iOS simulator on Linux, with no Mac anywhere.</h1>
+    <p class="dek">I wanted to see a React Native app run in an iOS simulator on my 2015 MacBook, which runs Fedora. It works. I logged in with a real TOTP code, loaded live data from a local backend, and watched an in-app assistant create a work order. This is how, and where it still breaks.</p>
+  </div>
+
+  <section>
+    <h2>The short answer</h2>
+    <p>Apple only ships the iOS Simulator inside Xcode, and Xcode only runs on macOS. The usual Linux advice is to rent a Mac in the cloud. That was not an option here: I wanted everything local.</p>
+    <p>The path that worked uses three parts:</p>
+    <ul class="plain">
+      <li><b>x86Sim.</b> It runs an iOS simulator runtime on Linux. It uses Darling for the Darwin layer, dynarmic to translate arm64 code to x86, and a Metal-to-Vulkan layer for graphics.</li>
+      <li><b>xtool and the Darwin Swift SDK.</b> They give a Linux machine the compilers and SDK to build for iOS.</li>
+      <li><b>CocoaPods plus a few shims.</b> The shims fix the places where Linux tools differ from the Mac tools that the React Native build expects.</li>
+    </ul>
+    <p>I ran the simulator as a separate sandbox user, because it is a large binary that I had not audited.</p>
+  </section>
+
+  <section>
+    <h2>The build, in order</h2>
+<pre><span class="c"># 1. Start the simulator device (iPhone 15 Pro, iOS 27.2 runtime)</span>
+x86sim --phone work snapshot
+
+<span class="c"># 2. Install pods, build for the simulator, sign, install</span>
+x86sim dev pod ios install
+<span class="c"># ... build ...</span>
+rcodesign sign --entitlements-xml-file ent.plist RxApp.app
+x86sim --phone work install RxApp.app
+
+<span class="c"># 3. Start Metro (never with CI=1) and point the app at the local stack</span>
+x86sim dev metro ./app
+
+<span class="c"># 4. Drive the UI from the shell</span>
+x86sim --phone work tap "button:Log in"
+x86sim --phone work type "123456" --into @e12</pre>
+    <p>The commands look simple. Getting there took many small fixes. Each one was a place where a tool assumed a Mac.</p>
+  </section>
+
+  <section>
+    <h2>What broke, and the fix</h2>
+    <table>
+      <tr><th>Symptom</th><th>Cause and fix</th></tr>
+      <tr><td>pod install errors</td><td>Plist parsing differed on Linux. Patched the scripts the pods call.</td></tr>
+      <tr><td>Linker segfault</td><td>Two Google ML Kit pods crash the Linux linker. I excluded them from autolinking for the simulator build only.</td></tr>
+      <tr><td>llvm-lipo not found</td><td>A build script phase expected it. I changed the lipo shim to fall back to the toolset copy.</td></tr>
+      <tr><td>Crash at launch (SIGTRAP)</td><td>Recent iOS requires apps built with a new SDK to use the scene life cycle. The linker recorded an old SDK version. I made the linker trampoline accept an override and rebuilt with SDK 26.4.</td></tr>
+      <tr><td>Keychain error</td><td>The secure store needs a keychain entitlement. I signed the app ad hoc with rcodesign and an entitlements file.</td></tr>
+      <tr><td>Blank login card</td><td>A delayed Reanimated fade never finished in the simulator. I made it settle at once, in the sandbox copy only.</td></tr>
+      <tr><td>Message bar invisible</td><td>The native blur view hid its children. Turning on Reduce Transparency gives the opaque fallback.</td></tr>
+    </table>
+    <p>Every patch lives in a throwaway sandbox copy of the app. The real repository stayed untouched.</p>
+  </section>
+
+  <section>
+    <h2>Running the real login on a local stack</h2>
+    <p>My first run pointed at a shared test environment. That blocked the login, because I could not read the TOTP secret there.</p>
+    <p>So I moved the whole backend to my laptop: an auth service, the asset API, Postgres, a local DynamoDB stand-in and a mail sink. The auth service signs tokens with a throwaway key, and I know the TOTP secret. A small script prints the current code.</p>
+    <figure class="note">
+      With the secret under my control, the full flow worked: password, TOTP, home screen with live counts, and every list screen reading real rows.
+      <figcaption>Everything ran locally. No data left the machine.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Testing an assistant feature in the simulator</h2>
+    <p>The app has a chat assistant with a rule-based mode that needs no model. I used it to test a hard case: look up an asset, then say "create a work order for it".</p>
+    <ul class="plain">
+      <li>The lookup returned the right record from the local database.</li>
+      <li>"It" bound to the asset I had just discussed.</li>
+      <li>The assistant asked for the two missing fields in one message.</li>
+      <li>It created the work order, and I confirmed the row through the API.</li>
+    </ul>
+    <p>The test also found bugs I would not have seen from the code. Spoken-style tags such as "a c one oh three" are not understood in the rule-based mode. It asks for a facility even when the asset exists in only one. The new order got a junk description. The confirm card showed no summary. These are now on my fix list.</p>
+  </section>
+
+  <section>
+    <h2>Limits</h2>
+    <ul class="plain">
+      <li><b>No microphone or camera.</b> Voice and scanning need a real phone.</li>
+      <li><b>No model-backed assistant modes.</b> I tested only the rule-based mode.</li>
+      <li><b>Slow input.</b> Taps take from 10 to 80 seconds. Some do not register.</li>
+      <li><b>Memory.</b> The simulated phone uses about 4 GB of RAM.</li>
+      <li><b>Animations.</b> Some animation libraries stall, so I could not judge motion.</li>
+    </ul>
+    <p>It is a good tool for logic, navigation, login flows and data. It does not replace a device for audio, camera or feel.</p>
+  </section>
+
+  <section class="credits">
+    <h2>Credits</h2>
+    <p><b>x86Sim</b> makes the simulator possible. <b><a href="https://github.com/xtool-org/xtool">xtool</a></b> provides the Swift toolchain path. <b>Darling</b> and <b>dynarmic</b> do the hard work underneath.</p>
+    <p>Earlier case studies on this site: <a href="/aurelia-ios/">a voice tutor built on Linux</a> and <a href="/opengym-ios/">openGym</a>.</p>
+  </section>
+
+  <footer><span>&copy; 2026 Stanley Sujith Nelavala</span><a href="/">stanley-n.com</a></footer>
+</div>
+</body>
+</html>
