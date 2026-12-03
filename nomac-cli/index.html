@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nomac: a CLI that lets AI agents test iOS apps on Linux | Stanley N.</title>
+<meta name="description" content="nomac is a small Rust CLI over the x86Sim iOS simulator. JSON output, fixed exit codes, safe retries, a build command with SDK 27 check, a flow runner and an MCP mode. Measured on a 2015 MacBook: 20 of 20 flows passed.">
+<link rel="canonical" href="https://stanley-n.com/nomac-cli/">
+<link rel="alternate" type="text/markdown" href="https://stanley-n.com/nomac-cli/index.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="https://stanley-n.com/llms.txt">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Stanley N.">
+<meta property="og:title" content="nomac: a CLI that lets AI agents test iOS apps on Linux">
+<meta property="og:description" content="nomac is a small Rust CLI over the x86Sim iOS simulator. JSON output, fixed exit codes, safe retries, a build command with SDK 27 check, a flow runner and an MCP mode. Measured on a 2015 MacBook: 20 of 20 flows passed.">
+<meta property="og:url" content="https://stanley-n.com/nomac-cli/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"nomac: a CLI that lets AI agents test iOS apps on Linux","url":"https://stanley-n.com/nomac-cli/","datePublished":"2026-12-03","dateModified":"2026-12-03","encodingFormat":"text/html","author":{"@type":"Person","name":"Stanley Sujith Nelavala","url":"https://stanley-n.com/"}}
+</script>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0a0b;
+    --bg-raised: #131316;
+    --fg: #fafafa;
+    --muted-fg: #a1a1aa;
+    --border: #27272a;
+    --gold: #d4af37;
+    --gold-dim: #8a7328;
+    --dead: #f87171;
+    --live: #4ade80;
+    --focus-ring: #fafafa;
+    --shadow: 0 28px 60px -30px rgba(0,0,0,.9);
+    --space-1: 8px;
+    --space-2: 16px;
+    --space-3: 24px;
+    --space-4: 40px;
+    --space-5: 64px;
+    --space-6: 96px;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --max: 980px;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { animation: none !important; transition: none !important; }
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    background-image:
+      radial-gradient(900px 500px at 78% -8%, rgba(212,175,55,.10), transparent 62%),
+      radial-gradient(700px 420px at 6% 4%, rgba(212,175,55,.05), transparent 60%);
+    background-attachment: fixed;
+    color: var(--fg);
+    font: 17px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  a { color: var(--gold); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:hover { color: #ecc94f; }
+  :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; border-radius: 3px; }
+
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--space-3); }
+
+  header.top {
+    padding: var(--space-4) 0 var(--space-3);
+    display: flex; align-items: center; gap: var(--space-2);
+  }
+  header.top img { width: 46px; height: 46px; display: block; }
+  header.top .who { font-size: 14px; color: var(--muted-fg); }
+  header.top .who strong { color: var(--fg); font-weight: 600; }
+
+  .back { margin-left: auto; font-size: 14px; }
+
+  .lede { padding: var(--space-4) 0 var(--space-5); border-top: 1px solid var(--border); }
+  .kicker {
+    font: 600 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase;
+    color: var(--gold); margin: 0 0 var(--space-2);
+  }
+  h1 {
+    font-size: clamp(30px, 5.4vw, 50px); line-height: 1.1; letter-spacing: -.022em;
+    margin: 0 0 var(--space-2); font-weight: 700;
+  }
+  .dek { font-size: clamp(17px, 2.1vw, 20px); color: var(--muted-fg); margin: 0; max-width: 62ch; }
+
+  section { padding: var(--space-5) 0; border-top: 1px solid var(--border); }
+  h2 {
+    font-size: clamp(21px, 3vw, 28px); line-height: 1.22; letter-spacing: -.015em;
+    margin: 0 0 var(--space-3); font-weight: 650;
+  }
+  h3 { font-size: 17px; margin: var(--space-3) 0 var(--space-1); font-weight: 600; }
+  p { margin: 0 0 var(--space-2); max-width: 66ch; }
+  p:last-child { margin-bottom: 0; }
+
+  .grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+
+  .card {
+    background: var(--bg-raised); border: 1px solid var(--border);
+    border-radius: 14px; padding: var(--space-3);
+  }
+  .card .n {
+    font: 700 clamp(26px, 4vw, 34px)/1.05 var(--mono); color: var(--gold);
+    letter-spacing: -.02em; margin: 0 0 var(--space-1);
+  }
+  .card .l { font-size: 14px; color: var(--muted-fg); margin: 0; }
+
+  pre {
+    background: #08080a; border: 1px solid var(--border); border-left: 3px solid var(--gold-dim);
+    border-radius: 10px; padding: var(--space-2) var(--space-3); overflow-x: auto;
+    font: 13.5px/1.72 var(--mono); color: #d4d4d8; margin: var(--space-2) 0 var(--space-3);
+  }
+  pre .c { color: #6b7280; }
+  pre .k { color: var(--gold); }
+  pre .g { color: var(--live); }
+  pre .r { color: var(--dead); }
+
+  .device { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+
+  figure.note {
+    margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3);
+    border-left: 3px solid var(--gold); background: rgba(212,175,55,.05);
+    border-radius: 0 10px 10px 0; font-size: 15.5px; color: #e4e4e7;
+  }
+  figure.note figcaption { display: block; margin-top: 6px; font-size: 13px; color: var(--muted-fg); }
+
+  ul.plain { list-style: none; padding: 0; margin: 0 0 var(--space-2); }
+  ul.plain li { padding: 7px 0 7px 26px; position: relative; border-bottom: 1px solid rgba(39,39,42,.6); }
+  ul.plain li:last-child { border-bottom: 0; }
+  ul.plain li::before { content: "→"; position: absolute; left: 0; color: var(--gold); }
+  ul.plain li b { font-weight: 600; }
+  ul.plain li code { color: var(--muted-fg); }
+
+  code {
+    font: 14px var(--mono); background: #1b1b1f; border: 1px solid var(--border);
+    border-radius: 5px; padding: 1px 6px; color: #e4e4e7;
+  }
+  pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+
+  table { width: 100%; border-collapse: collapse; margin: var(--space-2) 0; font-size: 15.5px; }
+  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted-fg); font-weight: 600; font-size: 13px; letter-spacing: .05em; text-transform: uppercase; }
+  td:first-child { font-family: var(--mono); font-size: 14px; color: var(--gold); white-space: nowrap; }
+  .yes { color: var(--live); }
+  .no  { color: var(--dead); }
+
+  .credits h2, .licences h2 { margin-bottom: var(--space-2); }
+  .credits p, .licences p { font-size: 15.5px; }
+
+  footer {
+    border-top: 1px solid var(--border); padding: var(--space-4) 0 var(--space-5);
+    font-size: 14px; color: var(--muted-fg); display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: space-between;
+  }
+
+  @media (max-width: 560px) {
+    body { font-size: 16px; }
+    section { padding: var(--space-4) 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="who"><strong>Stanley Sujith Nelavala</strong><br>Software engineer, Linux</div>
+    <a class="back" href="/">&larr; Home</a>
+  </header>
+
+  <div class="lede">
+    <p class="kicker">Blog &middot; 3 December 2026</p>
+    <h1>nomac: a CLI that lets AI agents test iOS apps on Linux.</h1>
+    <p class="dek">x86Sim already runs an iOS 27 simulator on Linux, and it has a CLI and an MCP server. An agent still hits long commands, slow replies and wall-of-text output. nomac is a small Rust layer that fixes that. It passed 20 of 20 flows on a 2015 MacBook.</p>
+  </div>
+
+
+  <section id="facts">
+    <h2>Facts at a glance</h2>
+    <table>
+      <tr><th>Item</th><th>Value</th></tr>
+      <tr><td>What</td><td>nomac, a CLI over the x86Sim iOS simulator on Linux</td></tr>
+      <tr><td>Language</td><td>Rust, one dependency (serde_json), about 540 KB binary</td></tr>
+      <tr><td>Output</td><td>One JSON object per command. Exit codes 0 ok, 1 assertion, 2 usage, 3 device busy, 4 timeout, 5 setup</td></tr>
+      <tr><td>Reliability</td><td>5-step flow, 20 of 20 runs passed, median 13.8 s (13.4 to 15.6 s)</td></tr>
+      <tr><td>Speed (idle machine)</td><td>look, status and expect 0.2 to 0.4 s; tap about 1 s</td></tr>
+      <tr><td>SDK</td><td>iOS 27 SDK, checked in the built binary (<code>sdk 27.0</code>)</td></tr>
+      <tr><td>Tests</td><td>26 (12 unit, 14 integration against a fake x86sim)</td></tr>
+      <tr><td>Cold start</td><td><code>nomac up</code> booted the phone in 268 s on this laptop, then the first app run took 93 s while the load settled</td></tr>
+      <tr><td>Licence</td><td>MIT. nomac runs the x86sim binary and copies none of its (GPL-3) code</td></tr>
+      <tr><td>Code</td><td><a href="https://github.com/consultantstanleymn/nomac-ios-sim/tree/main/nomac">nomac-ios-sim/nomac</a></td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Why another layer</h2>
+    <p>x86Sim has more than 100 MCP tools and a full CLI. I did not want to rebuild that. I wanted to see where an agent loses time on a slow laptop. Four things showed up in two days of use:</p>
+    <ul>
+      <li>Every call needed a long environment prefix and a sandbox user.</li>
+      <li>The phone is slow. A call can reply late, and a screenshot taken during a CPU spike came out black.</li>
+      <li>Output is made for people. One screen with 13 elements is 4.3 KB of JSON, about 330 bytes per element, and an agent pays for those bytes on every call.</li>
+      <li>The build is a 14-step manual recipe with patches.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>The loop: run, look, do, expect, shot</h2>
+    <figure class="note">
+      <img src="nomac-terminal.png" alt="Terminal showing nomac look, do, expect and sdk against a SwiftUI app on iOS 27.2" style="width:100%;max-width:760px;border-radius:10px;display:block">
+      <figcaption>Real output from the SDK 27 sample app on the simulator. Every command returns one JSON object.</figcaption>
+    </figure>
+    <figure class="note">
+      <img src="nomac-shot.png" alt="The SwiftUI sample app on iOS 27.2, saved by nomac shot with a clean status bar" width="270" style="border-radius:18px;display:block">
+      <figcaption>Saved by <code>nomac shot</code>: the status bar is set to 9:41 with full bars, so screenshots look the same every time.</figcaption>
+    </figure>
+    <pre><code>nomac run com.example.App         # install if a .app path, launch, bring to front, wait until ready
+nomac look                        # compact screen: app elements, rev, changed
+nomac do tap "Sign in" --verify   # act, and say whether the screen changed
+nomac expect "Welcome" --timeout 20
+nomac shot out.png                # clean status bar; blocked if a denied name shows</code></pre>
+    <p><b>look is small.</b> It keeps ref, role, label, value and the tap point. It drops keyboard keys, the status bar and long accessibility hints. The same 13-element screen is 1.5 KB. It also returns <code>rev</code>, a hash of the screen, and <code>changed</code>, which says whether the screen differs from the last look. The clock does not change <code>rev</code>.</p>
+    <p><b>do is safe to repeat.</b> The phone can take a long time to answer. If a tap times out, you cannot tell whether it landed. nomac takes the screen signature before the tap. After a timeout it compares: changed means the tap landed, so it does not tap again. Unchanged means it is safe to try once more. Tests cover both cases.</p>
+    <p><b>Errors tell you what to do.</b> Each error has a code and a hint. For example, a stopped phone gives <code>device_off</code> with the hint to run <code>nomac up</code>. That error appeared for real while I wrote this post, when other jobs on the laptop used the memory. <code>nomac up</code> refuses to start a phone when less than 4.5 GB is free.</p>
+  </section>
+
+  <section>
+    <h2>Build, SDK 27 and flows</h2>
+    <p><code>nomac build DIR</code> works on a throwaway copy of an Expo or SwiftUI app. For Expo it adds the UIScene life cycle that iOS 27 requires, excludes the ML Kit pods that crash the Linux linker, installs pods, builds, signs with an entitlements file, and then reads the binary header. The result says <code>sdk27:true</code> only when the binary records SDK 27. If a build fails, nomac matches the log against nine known failures and prints the fix.</p>
+    <p>A flow file has one nomac command per line. <code>nomac test login.flow --junit out.xml</code> runs it and stops at the first failure.</p>
+    <pre><code>run com.example.Sdk27Proof
+expect "iOS 27.2" --timeout 20
+do tap "Liquid Glass button"
+expect "Built on Linux with the iOS 27 SDK" --timeout 20
+shot out.png</code></pre>
+    <p><code>nomac mcp</code> starts an MCP server with eight tools. It calls the same code as the CLI, so the two cannot differ. I made the CLI the main path. It costs an agent no tool schema, it pipes, and it works in CI. The MCP mode is for clients without a shell.</p>
+  </section>
+
+  <section>
+    <h2>Measured</h2>
+    <table>
+      <tr><th>Test</th><th>Result</th></tr>
+      <tr><td>5-step flow, 20 runs, MacBook Pro 2015, iPhone 15 Pro, iOS 27.2</td><td>20 of 20 passed. Median 13.8 s, range 13.4 to 15.6 s</td></tr>
+      <tr><td>Expo app through <code>nomac build</code></td><td>Built, signed, SDK recorded as 27.0</td></tr>
+      <tr><td>SwiftUI Liquid Glass sample through <code>nomac build</code></td><td>Built in 17 s, SDK 27.0, minos 27.0</td></tr>
+      <tr><td>Container with nomac and x86Sim</td><td>Image builds (254 MB). First-run setup checks the x86Sim checksum. The x86Sim machine check passes inside it, including Darling without root, except the missing Apple runtime</td></tr>
+    </table>
+    <p>Not measured: a full boot of the phone inside the container (it needs the 8 GB Apple runtime), and runs under heavy load. Under load of 15 or more, calls get much slower. <code>nomac settle</code> waits for a quiet machine.</p>
+  </section>
+
+  <section>
+    <h2>Upstream</h2>
+    <p>x86Sim's <code>snapshot --json</code> has no schema version and no change signature. I filed <a href="https://github.com/x86sim/x86sim/issues/171">issue 171</a> and sent <a href="https://github.com/x86sim/x86sim/pull/173">pull request 173</a>. It adds <code>schema</code> and <code>rev</code> to the snapshot JSON, with a unit test, and the 15 existing <code>ax</code> tests still pass. The compact mode from the issue is not in that pull request. The PR is open and I do not know if it will be merged.</p>
+  </section>
+
+  <section>
+    <h2>Limits</h2>
+    <ul>
+      <li>No microphone, camera or ML Kit in the simulator.</li>
+      <li>x86Sim is young (0.8.1). nomac needs a pinned version and a re-test for each release.</li>
+      <li>The phone needs 4 to 5 GB of free memory, and the first boot is CPU heavy.</li>
+      <li>Apple's SDK and runtime cannot be redistributed. Each user downloads their own.</li>
+    </ul>
+    <p>For agents: <a href="https://github.com/consultantstanleymn/nomac-ios-sim/blob/main/nomac/AGENTS.md">AGENTS.md</a> and a <a href="https://github.com/consultantstanleymn/nomac-ios-sim/blob/main/skills/nomac/SKILL.md">Claude Code skill</a>. Earlier post: <a href="/ios-on-linux/">an iOS simulator on Linux, with no Mac</a>.</p>
+  </section>
+
+    <footer><span>&copy; 2026 Stanley Sujith Nelavala</span><a href="/">stanley-n.com</a></footer>
+</div>
+</body>
+</html>

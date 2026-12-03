@@ -5,6 +5,7 @@
 ## Write-ups
 
 - [An iOS simulator on Linux, with no Mac](https://stanley-n.com/ios-on-linux/index.md): Run an Expo SDK 57 app in an iOS 27.2 simulator on Fedora with x86Sim 0.8.1. Facts table, build steps, 15 failure fixes, agent runbook. Canonical HTML: https://stanley-n.com/ios-on-linux/
+- [nomac: a CLI that lets AI agents test iOS apps on Linux](https://stanley-n.com/nomac-cli/index.md): Rust CLI over x86Sim. JSON output, exit codes, safe retries, build with SDK 27 check, flow runner, MCP mode. 20 of 20 flows passed. Canonical HTML: https://stanley-n.com/nomac-cli/
 - [A voice tutor for iPhone, built on a Linux laptop](https://stanley-n.com/aurelia-ios/): SwiftUI app built and signed on Fedora with xtool, and how to debug an app you cannot see.
 - [openGym on iOS, built on Linux](https://stanley-n.com/opengym-ios/): Earlier xtool build case study.
 
