@@ -188,7 +188,7 @@
       <tr><td>Reliability</td><td>5-step flow, 20 of 20 runs passed, median 13.8 s (13.4 to 15.6 s)</td></tr>
       <tr><td>Speed (idle machine)</td><td>look, status and expect 0.2 to 0.4 s; tap about 1 s</td></tr>
       <tr><td>SDK</td><td>iOS 27 SDK, checked in the built binary (<code>sdk 27.0</code>)</td></tr>
-      <tr><td>Tests</td><td>26 (12 unit, 14 integration against a fake x86sim)</td></tr>
+      <tr><td>Tests</td><td>27 (13 unit, 14 integration against a fake x86sim)</td></tr>
       <tr><td>Cold start</td><td><code>nomac up</code> booted the phone in 268 s on this laptop, then the first app run took 93 s while the load settled</td></tr>
       <tr><td>Licence</td><td>MIT. nomac runs the x86sim binary and copies none of its (GPL-3) code</td></tr>
       <tr><td>Code</td><td><a href="https://github.com/consultantstanleymn/nomac-ios-sim/tree/main/nomac">nomac-ios-sim/nomac</a></td></tr>
@@ -252,7 +252,8 @@ shot out.png</code></pre>
 
   <section>
     <h2>Upstream</h2>
-    <p>x86Sim's <code>snapshot --json</code> has no schema version and no change signature. I filed <a href="https://github.com/x86sim/x86sim/issues/171">issue 171</a> and sent <a href="https://github.com/x86sim/x86sim/pull/173">pull request 173</a>. It adds <code>schema</code> and <code>rev</code> to the snapshot JSON, with a unit test, and the 15 existing <code>ax</code> tests still pass. The compact mode from the issue is not in that pull request. The PR is open and I do not know if it will be merged.</p>
+    <p>x86Sim's <code>snapshot --json</code> had no schema version and no change signature. I filed <a href="https://github.com/x86sim/x86sim/issues/171">issue 171</a> and sent <a href="https://github.com/x86sim/x86sim/pull/173">pull request 173</a>. The maintainer merged it the same day. They tested it on a real iPhone 17 Pro with iOS 27.2: <code>schema</code> is 1, <code>rev</code> stays the same across a 70-second wait including a clock tick, changes after a tap, and returns to the exact earlier value after going back. They also fixed a Fedora build problem that I had worked around by hand (libopus installs into <code>lib64</code> there) and pushed the fix to my branch.</p>
+    <p>The third request in the issue was a compact mode. That is <a href="https://github.com/x86sim/x86sim/pull/176">pull request 176</a>, open at the time of writing. <code>snapshot --json --compact</code> moves the fields every element shares into one <code>common</code> object and drops process-local ids. On a real 15-element screen the JSON went from 5,946 to 2,875 bytes. It is not merged yet. nomac already uses x86Sim's <code>rev</code> when a build sends one, and hashes the screen itself for older builds.</p>
   </section>
 
   <section>
