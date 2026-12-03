@@ -15,7 +15,7 @@
 <meta property="og:url" content="https://stanley-n.com/ios-on-linux/">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"Running an iOS simulator on Linux, with no Mac","url":"https://stanley-n.com/ios-on-linux/","datePublished":"2026-12-02","dateModified":"2026-12-02","encodingFormat":"text/html","alternateName":"iOS simulator on Linux runbook","author":{"@type":"Person","name":"Stanley Sujith Nelavala","url":"https://stanley-n.com/"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Running an iOS simulator on Linux, with no Mac","url":"https://stanley-n.com/ios-on-linux/","datePublished":"2026-12-02","dateModified":"2026-12-03","encodingFormat":"text/html","alternateName":"iOS simulator on Linux runbook","author":{"@type":"Person","name":"Stanley Sujith Nelavala","url":"https://stanley-n.com/"}}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"HowTo","name":"Run a React Native (Expo) app in an iOS simulator on Linux with x86Sim","description":"Build and run an Expo SDK 57 app in an iOS 27.2 simulator on Fedora Linux with no Mac, using x86Sim 0.8.1, the xtool Darwin Swift SDK and CocoaPods.","totalTime":"PT6H","tool":[{"@type":"HowToTool","name":"x86Sim 0.8.1"},{"@type":"HowToTool","name":"xtool 1.22.2"},{"@type":"HowToTool","name":"CocoaPods 1.16.2"},{"@type":"HowToTool","name":"rcodesign"},{"@type":"HowToTool","name":"Metro"}],"step":[
@@ -259,7 +259,7 @@ x86sim --phone work type "123456" --into @e12</pre>
       <tr><td>pod install errors</td><td>Plist parsing differed on Linux. Patched the scripts the pods call.</td></tr>
       <tr><td>Linker segfault</td><td>Two Google ML Kit pods crash the Linux linker. I excluded them from autolinking for the simulator build only.</td></tr>
       <tr><td>llvm-lipo not found</td><td>A build script phase expected it. I changed the lipo shim to fall back to the toolset copy.</td></tr>
-      <tr><td>Crash at launch (SIGTRAP)</td><td>Recent iOS requires apps built with a new SDK to use the scene life cycle. The linker recorded an old SDK version. I made the linker trampoline accept an override and rebuilt with SDK 26.4.</td></tr>
+      <tr><td>Crash at launch (SIGTRAP)</td><td>iOS 27 requires apps linked against the iOS 27 SDK to use the scene life cycle. First I faked an older SDK version in the linker (26.4). The real fix is a <code>SceneDelegate</code> and a scene manifest. The app now links as SDK 27.0 and launches.</td></tr>
       <tr><td>Keychain error</td><td>The secure store needs a keychain entitlement. I signed the app ad hoc with rcodesign and an entitlements file.</td></tr>
       <tr><td>Blank login card</td><td>A delayed Reanimated fade never finished in the simulator. I made it settle at once, in the sandbox copy only.</td></tr>
       <tr><td>Message bar invisible</td><td>The native blur view hid its children. Turning on Reduce Transparency gives the opaque fallback.</td></tr>
@@ -272,6 +272,25 @@ x86sim --phone work type "123456" --into @e12</pre>
       <tr><td>Link reuses old pods</td><td>After a change to <code>react-native.config.js</code>, run <code>x86sim dev pod ios install</code> before the build.</td></tr>
     </table>
     <p>Every patch lives in a throwaway sandbox copy of the app. The real repository stayed untouched.</p>
+  </section>
+
+  <section id="sdk27">
+    <h2>Update, 3 December: proof for SDK 27</h2>
+    <p>My first working build recorded SDK 26.4, because I had faked the version in the linker. That was a workaround, not proof. So I removed it and fixed the cause: the app needed the UIScene life cycle, which iOS 27 demands from apps linked with the iOS 27 SDK.</p>
+    <p>Two apps now build against <code>iPhoneSimulator27.0.sdk</code> from Xcode 27 and run in the iOS 27.2 simulator. The binary header says so:</p>
+    <pre><code>llvm-objdump --macho --private-headers Sdk27Proof | grep -A4 LC_BUILD_VERSION
+  platform iossimulator
+       sdk 27.0
+     minos 27.0</code></pre>
+    <figure class="note">
+      <img src="sdk27-liquid-glass.png" alt="A SwiftUI app on iOS 27.2 showing a Liquid Glass card and button" width="270" style="border-radius:18px;display:block">
+      <figcaption>A SwiftUI app with Liquid Glass, built on Linux with the iOS 27 SDK. The sample is in <code>examples/sdk27-proof</code>.</figcaption>
+    </figure>
+    <figure class="note">
+      <img src="ios-about-27-2.png" alt="Settings, About screen, iOS Version 27.2, iPhone 15 Pro" width="270" style="border-radius:18px;display:block">
+      <figcaption>Settings, About: iOS 27.2 on a simulated iPhone 15 Pro, running on a 2015 laptop.</figcaption>
+    </figure>
+    <p>The Expo SDK 57 app also links as SDK 27.0 now. It launches to the dev launcher with no SIGTRAP. The template files are <code>templates/SceneDelegate.swift</code> and <code>templates/uiscene-manifest.plist.fragment</code>.</p>
   </section>
 
   <section>
@@ -340,7 +359,7 @@ EXPO_PUBLIC_*_API_BASE=http://localhost:PORT/...</pre>
 
 <span class="c"># 4 build. Expect: Debug-iphonesimulator/App.app</span>
 ./AppRun x86sim dev pod ios install
-LINK_SDK_VERSION_OVERRIDE=26.4 ./AppRun x86sim dev build
+./AppRun x86sim dev build   # records SDK 27.0 once the app has a SceneDelegate
 
 <span class="c"># 5 sign, then install. Expect: app icon on the home screen.</span>
 rcodesign sign --entitlements-xml-file ent.plist App.app
@@ -366,7 +385,7 @@ aps-environment              = development</pre>
     <h3>Failure lookup</h3>
     <table>
       <tr><th>Message</th><th>Action</th></tr>
-      <tr><td>UIScene life cycle is required</td><td>Rebuild with <code>LINK_SDK_VERSION_OVERRIDE=26.4</code>.</td></tr>
+      <tr><td>UIScene life cycle is required</td><td>Add a <code>SceneDelegate</code> and the scene manifest (templates in the repo).</td></tr>
       <tr><td>A required entitlement is not present</td><td>Sign with the entitlements file, then reinstall.</td></tr>
       <tr><td>llvm-lipo: not found, exit 127</td><td>Point the lipo shim at the toolset lipo.</td></tr>
       <tr><td>ld64.lld segfault</td><td>Exclude the ML Kit pods in <code>react-native.config.js</code>, then run pod install.</td></tr>
