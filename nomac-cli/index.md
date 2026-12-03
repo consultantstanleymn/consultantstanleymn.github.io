@@ -34,7 +34,7 @@ Summary: nomac is a small Rust CLI over the x86Sim iOS simulator on Linux. JSON 
 
 ## Upstream
 
-x86Sim issue 171. Pull request 173 (schema and rev in the snapshot JSON) was merged the same day. The maintainer tested it on a real iPhone 17 Pro, iOS 27.2, and fixed a Fedora libopus build problem. Pull request 176 (snapshot --json --compact, 5,946 to 2,875 bytes on a real 15-element screen) is open. nomac uses x86Sim's rev when a build sends one and hashes the screen itself for older builds.
+x86Sim issue 171: all three requests are done and the issue is closed. Pull request 173 (schema and rev in the snapshot JSON) was merged the same day; the maintainer tested it on a real iPhone 17 Pro, iOS 27.2, and fixed a Fedora libopus build problem. The compact mode shipped in the team's own pull requests 174 and 175 (they hoist the most common app, pid, window and layer; home screen JSON 3,758 to 2,507 bytes), so my pull request 176 was closed as superseded. nomac uses x86Sim's rev when a build sends one and hashes the screen itself for older builds. The x86Sim 0.8.1 on this laptop predates these changes.
 
 ## Limits
 
