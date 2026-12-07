@@ -5,8 +5,8 @@ Summary: nomac is a small Rust CLI over the x86Sim iOS simulator on Linux. JSON 
 
 ## Facts
 
-- Version 0.2.2 (updated 2026-12-06). Works with x86Sim 0.11.0 and falls back to 0.8.x. Language Rust, about 620 KB. Licence MIT.
-- Install: `cargo install nomac` (crates.io), or the binary and checksum on https://github.com/consultantstanleymn/nomac-ios-sim/releases/tag/v0.2.2.
+- Version 0.2.3 (updated 2026-12-06). Works with x86Sim 0.11.0 and falls back to 0.8.x. Language Rust, about 620 KB. Licence MIT.
+- Install: `cargo install nomac` (crates.io), or the binary and checksum on https://github.com/consultantstanleymn/nomac-ios-sim/releases/tag/v0.2.3.
 - Exit codes: 0 ok, 1 assertion, 2 usage, 3 device busy, 4 timeout, 5 setup.
 - x86Sim 0.11.0, 10 runs per flow, MacBook Pro 2015, iPhone 15 Pro, iOS 27.2: 8 of 9 flows 10/10; the locale flow 7/10. Cold start (nomac up) 87 s with an AOT image, 268 s on 0.8.1.
 - Earlier, on 0.8.1: a 5-step flow passed 20 of 20, median 13.8 s.
