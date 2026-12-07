@@ -19,6 +19,10 @@ For readers and for agents. Every value below was measured or read on the machin
 | Apple ID needed | no, for the runtime download |
 | Mac needed | no |
 
+## Update, 6 December: x86Sim 0.11.0 and nomac 0.2.0
+
+This post describes x86Sim 0.8.1. Version 0.11.0 measured on the same laptop with an AOT image: boot to home screen 87 s (268 s on 0.8.1); tap plus screenshot 0.72 s (7 s); phone memory 3.3 GB 20 s after boot (4 to 5 GB). Single runs, load average 11 to 15. nomac 0.2.0 works with 0.11.0. See docs/PATCHES.md in the repo for the patches I re-tested.
+
 ## The short answer
 
 Apple only ships the iOS Simulator inside Xcode, and Xcode only runs on macOS. The usual Linux advice is to rent a Mac in the cloud. That was not an option here: I wanted everything local.
