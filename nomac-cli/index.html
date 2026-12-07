@@ -186,7 +186,7 @@
       <tr><td>Language</td><td>Rust, one dependency (serde_json), about 620 KB binary, release 0.2.0</td></tr>
       <tr><td>Output</td><td>One JSON object per command. Exit codes 0 ok, 1 assertion, 2 usage, 3 device busy, 4 timeout, 5 setup</td></tr>
       <tr><td>Reliability</td><td>On x86Sim 0.11.0, 10 runs of each flow: 8 of 9 flows passed 10 of 10 (median 14.5 to 59.7 s); the locale flow passed 7 of 10. The 3 December run on 0.8.1 passed 20 of 20</td></tr>
-      <tr><td>Install</td><td>Download the binary from the <a href="https://github.com/consultantstanleymn/nomac-ios-sim/releases/tag/v0.2.0">v0.2.0 release</a> (checksum included), or build with <code>cargo build --release</code>. It is not on crates.io yet</td></tr>
+      <tr><td>Install</td><td><code>cargo install nomac</code> (crates.io), or download the binary from the <a href="https://github.com/consultantstanleymn/nomac-ios-sim/releases/tag/v0.2.1">v0.2.1 release</a> (checksum included)</td></tr>
       <tr><td>Speed (idle machine)</td><td>look, status and expect 0.2 to 0.4 s; tap about 1 s</td></tr>
       <tr><td>SDK</td><td>iOS 27 SDK, checked in the built binary (<code>sdk 27.0</code>)</td></tr>
       <tr><td>Tests</td><td>67 (29 unit, 38 integration against a fake x86sim)</td></tr>
