@@ -15,7 +15,7 @@
 <meta property="og:url" content="https://stanley-n.com/nomac-cli/">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"nomac: a CLI that lets AI agents test iOS apps on Linux","url":"https://stanley-n.com/nomac-cli/","datePublished":"2026-12-03","dateModified":"2026-12-06","encodingFormat":"text/html","author":{"@type":"Person","name":"Stanley Sujith Nelavala","url":"https://stanley-n.com/"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"nomac: a CLI that lets AI agents test iOS apps on Linux","url":"https://stanley-n.com/nomac-cli/","datePublished":"2026-12-03","dateModified":"2026-12-07","encodingFormat":"text/html","author":{"@type":"Person","name":"Stanley Sujith Nelavala","url":"https://stanley-n.com/"}}
 </script>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <style>
@@ -183,10 +183,10 @@
     <table>
       <tr><th>Item</th><th>Value</th></tr>
       <tr><td>What</td><td>nomac, a CLI over the x86Sim iOS simulator on Linux</td></tr>
-      <tr><td>Language</td><td>Rust, one dependency (serde_json), about 620 KB binary, release 0.2.3</td></tr>
+      <tr><td>Language</td><td>Rust, one dependency (serde_json), about 620 KB binary, release 0.3.0</td></tr>
       <tr><td>Output</td><td>One JSON object per command. Exit codes 0 ok, 1 assertion, 2 usage, 3 device busy, 4 timeout, 5 setup</td></tr>
       <tr><td>Reliability</td><td>On x86Sim 0.11.0, 10 runs of each flow: 8 of 9 flows passed 10 of 10 (median 14.5 to 59.7 s); the locale flow passed 7 of 10. The 3 December run on 0.8.1 passed 20 of 20</td></tr>
-      <tr><td>Install</td><td><code>cargo install nomac</code> (crates.io), or download the binary from the <a href="https://github.com/consultantstanleymn/nomac-ios-sim/releases/tag/v0.2.3">v0.2.3 release</a> (checksum included)</td></tr>
+      <tr><td>Install</td><td><code>cargo install nomac</code> (crates.io), or download the binary from the <a href="https://github.com/consultantstanleymn/nomac-ios-sim/releases/tag/v0.3.0">v0.3.0 release</a> (checksum included)</td></tr>
       <tr><td>Speed (idle machine)</td><td>look, status and expect 0.2 to 0.4 s; tap about 1 s</td></tr>
       <tr><td>SDK</td><td>iOS 27 SDK, checked in the built binary (<code>sdk 27.0</code>)</td></tr>
       <tr><td>Tests</td><td>69 (31 unit, 38 integration against a fake x86sim)</td></tr>
@@ -263,10 +263,10 @@ shot out.png</code></pre>
   <section>
     <h2>Limits</h2>
     <ul>
-      <li>Google ML Kit builds with <code>nomac build --mlkit link</code>, but any call into it stops the app: x86Sim 0.11.0 lacks one NEON instruction (<a href="https://github.com/x86sim/x86sim/issues/216">issue 216</a>). The linker crash is reported to LLVM (<a href="https://github.com/llvm/llvm-project/issues/249535">249535</a>).</li>
+      <li>Google ML Kit runs with <code>nomac build --mlkit link</code> on x86Sim 0.12.0 (barcode and text recognition, one run each). On 0.11.0 any call into it stopped the app (<a href="https://github.com/x86sim/x86sim/issues/216">issue 216</a>, fixed in 0.12.0). The linker still crashes without a flag (<a href="https://github.com/llvm/llvm-project/issues/249535">LLVM 249535</a>), and there is no camera.</li>
       <li>No camera. The microphone is not working or not tested: see the <a href="https://github.com/consultantstanleymn/nomac-ios-sim/blob/main/docs/RESULTS.md">results page</a>.</li>
       <li>Apple's licence says its SDK is for use on Apple-branded macOS. nomac ships no Apple files, and each user is responsible for their own use. This is why 0.2.0 is a quiet release.</li>
-      <li>x86Sim is young. nomac 0.2.0 is tested on 0.11.0 and warns on any other version. It was tested on one laptop.</li>
+      <li>x86Sim is young. nomac 0.3.0 is tested on x86Sim 0.12.0 and warns on any other version. The 0.3.0 binary ran the doctor, one build and three flows on 0.12.0 (all passed); most flows were measured with 0.2.0. It was tested on one laptop.</li>
       <li>The phone needs 4 to 5 GB of free memory, and the first boot is CPU heavy.</li>
       <li>Apple's SDK and runtime cannot be redistributed. Each user downloads their own.</li>
     </ul>

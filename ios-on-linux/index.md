@@ -19,6 +19,16 @@ For readers and for agents. Every value below was measured or read on the machin
 | Apple ID needed | no, for the runtime download |
 | Mac needed | no |
 
+## Update, 7 December: x86Sim 0.12.0 and nomac 0.3.0
+
+x86Sim 0.12.0 fixed the six problems I reported ([#213](https://github.com/x86sim/x86sim/issues/213) to [#218](https://github.com/x86sim/x86sim/issues/218)). I retested them on the same laptop. Single runs, and the machine was often busy, so read the times as rough.
+
+- Google ML Kit now runs: barcode and text recognition both returned the right answer (one run each). The x86Sim JIT lacked the NEON `SQRSHL` instruction before.
+- The keychain works without a special entitlements file, `fill` works on SwiftUI text fields, and Swift package manifests link without a workaround.
+- After a language change, `locale` waits for the SpringBoard restart (median 39 s) and the relaunch takes about 21 s. All 10 relaunches worked (0.11.0 lost 1 in 30).
+- Boot was 82 s on a busy machine (87 s on 0.11.0). After the upgrade you may need to rebuild the AOT image and run `x86sim dev setup toolchain` and `repair`. I reported the stale-image problem as [#225](https://github.com/x86sim/x86sim/issues/225).
+- nomac 0.3.0 skips its linker wrapper on 0.12.0, fixes a wrong CocoaPods call, and checks `x86sim dev status` in `nomac doctor`. Not tested on 0.12.0: the Expo keychain screen and the Expo flows. Details: [nomac on GitHub](https://github.com/consultantstanleymn/nomac-ios-sim/blob/main/docs/RESULTS.md).
+
 ## Update, 6 December: x86Sim 0.11.0 and nomac 0.2.0
 
 This post describes x86Sim 0.8.1. Version 0.11.0 measured on the same laptop with an AOT image: boot to home screen 87 s (268 s on 0.8.1); tap plus screenshot 0.72 s (7 s); phone memory 3.3 GB 20 s after boot (4 to 5 GB). Single runs, load average 11 to 15. nomac 0.2.0 works with 0.11.0. See docs/PATCHES.md in the repo for the patches I re-tested.
