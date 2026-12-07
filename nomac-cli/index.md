@@ -5,8 +5,8 @@ Summary: nomac is a small Rust CLI over the x86Sim iOS simulator on Linux. JSON 
 
 ## Facts
 
-- Version 0.3.0 (updated 2026-12-07). Tested with x86Sim 0.12.0; also works with 0.11.0 and 0.8.x. Language Rust, about 620 KB. Licence MIT.
-- Install: `cargo install nomac` (crates.io), or the binary and checksum on https://github.com/consultantstanleymn/nomac-ios-sim/releases/tag/v0.3.0.
+- Version 0.3.1 (updated 2026-12-07). Tested with x86Sim 0.12.0; also works with 0.11.0 and 0.8.x. Language Rust, about 620 KB. Licence MIT.
+- Install: `cargo install nomac` (crates.io), or the binary and checksum on https://github.com/consultantstanleymn/nomac-ios-sim/releases/tag/v0.3.1.
 - Exit codes: 0 ok, 1 assertion, 2 usage, 3 device busy, 4 timeout, 5 setup.
 - x86Sim 0.11.0, 10 runs per flow, MacBook Pro 2015, iPhone 15 Pro, iOS 27.2: 8 of 9 flows 10/10; the locale flow 7/10. Cold start (nomac up) 87 s with an AOT image, 268 s on 0.8.1.
 - Earlier, on 0.8.1: a 5-step flow passed 20 of 20, median 13.8 s.
@@ -40,4 +40,4 @@ x86Sim issue 171: all three requests are done and the issue is closed. Pull requ
 
 ## Limits
 
-ML Kit runs with `nomac build --mlkit link` on x86Sim 0.12.0 (barcode and text recognition, one run each; on 0.11.0 any call stopped the app, x86sim issue 216, fixed in 0.12.0). The linker still crashes without a flag (llvm issue 249535). No camera; microphone not working or not tested (see docs/RESULTS.md in the repo). Tested on one laptop; the 0.12.0 retest used nomac 0.2.0, and the 0.3.0 binary ran the doctor, one build and three flows. Apple's licence limits its SDK to Apple-branded macOS; nomac ships no Apple files and each user is responsible. A phone needs 4 to 5 GB free. Apple's SDK and runtime are not redistributed.
+ML Kit runs with `nomac build --mlkit link` on x86Sim 0.12.0 (barcode and text recognition, one run each; on 0.11.0 any call stopped the app, x86sim issue 216, fixed in 0.12.0). The linker still crashes without a flag (llvm issue 249535). No camera; microphone not working or not tested (see docs/RESULTS.md in the repo). Tested on one laptop; the 0.12.0 retest used nomac 0.2.0, then the 0.3.x binary ran the doctor, both sample builds, the keychain flows and F2, F5, F8 (single runs). Apple's licence limits its SDK to Apple-branded macOS; nomac ships no Apple files and each user is responsible. A phone needs 4 to 5 GB free. Apple's SDK and runtime are not redistributed.

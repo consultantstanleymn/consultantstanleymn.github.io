@@ -282,7 +282,7 @@ x86sim --phone work type "123456" --into @e12</pre>
       <li>The keychain works without a special entitlements file, <code>fill</code> works on SwiftUI text fields, and Swift package manifests link without a workaround.</li>
       <li>After a language change, <code>locale</code> waits for the SpringBoard restart (median 39 s) and the relaunch takes about 21 s. All 10 relaunches worked (0.11.0 lost 1 in 30).</li>
       <li>Boot was 82 s on a busy machine (87 s on 0.11.0). After the upgrade you may need to rebuild the AOT image and run <code>x86sim dev setup toolchain</code> and <code>repair</code>. I reported the stale-image problem as <a href="https://github.com/x86sim/x86sim/issues/225">#225</a>.</li>
-      <li>nomac 0.3.0 skips its linker wrapper on 0.12.0, fixes a wrong CocoaPods call, and checks <code>x86sim dev status</code> in <code>nomac doctor</code>. Not tested on 0.12.0: the Expo keychain screen and the Expo flows. Details: <a href="https://github.com/consultantstanleymn/nomac-ios-sim/blob/main/docs/RESULTS.md">nomac on GitHub</a>.</li>
+      <li>nomac 0.3.0 skips its linker wrapper on 0.12.0, fixes a wrong CocoaPods call, and checks <code>x86sim dev status</code> in <code>nomac doctor</code>. The Expo sample also passes on 0.12.0: the keychain without an entitlements file, the dev client and Fast Refresh (single runs). Details: <a href="https://github.com/consultantstanleymn/nomac-ios-sim/blob/main/docs/RESULTS.md">nomac on GitHub</a>.</li>
     </ul>
     <h2>Update, 6 December: x86Sim 0.11.0 and nomac 0.2.0</h2>
     <p>This post describes x86Sim 0.8.1. Version 0.11.0 is out, and I measured it on the same laptop. The numbers below replace the speed and boot figures above.</p>
